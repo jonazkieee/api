@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Car</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #d8b4fe 0%, #a5b4fc 100%);
+            color: #334155;
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                radial-gradient(circle at 25% 60%, rgba(216, 180, 254, 0.25) 0%, transparent 50%),
+                radial-gradient(circle at 75% 25%, rgba(165, 180, 252, 0.25) 0%, transparent 50%),
+                radial-gradient(circle at 50% 85%, rgba(224, 231, 255, 0.3) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 700px;
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.08),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            margin: 0 0 32px 0;
+            font-weight: 700;
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            text-align: center;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(124, 58, 237, 0.2);
+            letter-spacing: -0.02em;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #475569;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select {
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            background: white;
+            transition: all 0.3s ease;
+            color: #475569;
+        }
+
+        /* Error input styling */
+        .form-group.has-error input,
+        .form-group.has-error select {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+            background-color: #fef2f2;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .form-group.has-error input:focus,
+        .form-group.has-error select:focus {
+            border-color: #ef4444;
+            box-shadow:
+                0 0 0 3px rgba(239, 68, 68, 0.15),
+                0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 12px center;
+            background-repeat: no-repeat;
+            background-size: 16px;
+            padding-right: 40px;
+            appearance: none;
+        }
+
+        .error-message {
+            margin-top: 6px;
+            color: #ef4444;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            color: #1e293b;
+            background: linear-gradient(135deg, #c4b5fd, #93c5fd);
+            border: none;
+            box-shadow: 0 4px 12px rgba(165, 180, 252, 0.3);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            margin-top: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(165, 180, 252, 0.4);
+        }
+
+        .back-link {
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .back-link a {
+            color: #7c3aed;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link a:hover {
+            color: #5b21b6;
+            text-decoration: underline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .container {
+                padding: 24px;
+                border-radius: 16px;
+            }
+
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 24px;
+            }
+
+            input, select {
+                padding: 12px 14px;
+                font-size: 15px;
+            }
+
+            .btn {
+                padding: 14px 28px;
+                font-size: 15px;
+            }
+
+            .error-message {
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            input, select {
+                padding: 10px 12px;
+                font-size: 14px;
+            }
+
+            .error-message {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Add a New Car</h1>
+
+    <form th:action="@{/save}" th:object="${car}" method="post">
+        <div class="form-group" th:classappend="${#fields.hasErrors('licensePlate')} ? 'has-error' : ''">
+            <label>License Plate Number</label>
+            <input type="text" th:field="*{licensePlate}">
+            <div th:if="${#fields.hasErrors('licensePlate')}" class="error-message">
+                <span th:errors="*{licensePlate}"></span>
+            </div>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('make')} ? 'has-error' : ''">
+            <label>Make</label>
+            <input type="text" th:field="*{make}">
+            <div th:if="${#fields.hasErrors('make')}" class="error-message">
+                <span th:errors="*{make}"></span>
+            </div>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('model')} ? 'has-error' : ''">
+            <label>Model</label>
+            <input type="text" th:field="*{model}">
+            <div th:if="${#fields.hasErrors('model')}" class="error-message">
+                <span th:errors="*{model}"></span>
+            </div>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('year')} ? 'has-error' : ''">
+            <label>Year</label>
+            <input type="number" th:field="*{year}">
+            <div th:if="${#fields.hasErrors('year')}" class="error-message">
+                <span th:errors="*{year}"></span>
+            </div>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('color')} ? 'has-error' : ''">
+            <label>Color</label>
+            <input type="text" th:field="*{color}">
+            <div th:if="${#fields.hasErrors('color')}" class="error-message">
+                <span th:errors="*{color}"></span>
+            </div>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('bodyType')} ? 'has-error' : ''">
+            <label>Body Type</label>
+            <select th:field="*{bodyType}">
+                <option value="">Select</option>
+                <option value="Sedan">Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="Hatchback">Hatchback</option>
+                <option value="Truck">Truck</option>
+                <option value="Coupe">Coupe</option>
+            </select>
+            <div th:if="${#fields.hasErrors('bodyType')}" class="error-message">
+                <span th:errors="*{bodyType}"></span>
+            </div>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('engineType')} ? 'has-error' : ''">
+            <label>Engine Type</label>
+            <select th:field="*{engineType}">
+                <option value="">Select</option>
+                <option value="Gasoline">Gasoline</option>
+                <option value="Diesel">Diesel</option>
+                <option value="Electric">Electric</option>
+                <option value="Hybrid">Hybrid</option>
+            </select>
+            <div th:if="${#fields.hasErrors('engineType')}" class="error-message">
+                <span th:errors="*{engineType}"></span>
+            </div>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('transmission')} ? 'has-error' : ''">
+            <label>Transmission</label>
+            <select th:field="*{transmission}">
+                <option value="">Select</option>
+                <option value="Automatic">Automatic</option>
+                <option value="Manual">Manual</option>
+            </select>
+            <div th:if="${#fields.hasErrors('transmission')}" class="error-message">
+                <span th:errors="*{transmission}"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn">Save Car</button>
+    </form>
+
+    <div class="back-link">
+        <a th:href="@{/}">⬅ Back to Home</a>
+    </div>
+</div>
+</body>
+</html>
